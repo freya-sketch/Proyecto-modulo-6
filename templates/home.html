@@ -1,0 +1,165 @@
+{% extends 'base.html' %} {% block content %}
+<div
+  class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom"
+>
+  <div>
+    <h2 class="fw-bold text-dark mb-0">Gestión de Proyectos</h2>
+    <p class="text-muted small mb-0">
+      Monitorea el progreso de tus tareas y objetivos
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a
+      href="{% url 'crear_proyecto' %}"
+      class="btn btn-success shadow-sm btn-sm px-3 d-flex align-items-center"
+    >
+      <i class="bi bi-plus-lg me-2"></i> Nuevo Proyecto
+    </a>
+    <a
+      href="{% url 'crear_tarea' %}"
+      class="btn btn-primary shadow-sm btn-sm px-3 d-flex align-items-center"
+    >
+      <i class="bi bi-list-task me-2"></i> Nueva Tarea
+    </a>
+  </div>
+</div>
+
+<div class="row">
+  {% for proyecto in proyectos %}
+  <div class="col-md-6 mb-4">
+    <div
+      class="card h-100 shadow-sm border-0 position-relative {% if proyecto.estado == 'finalizado' %}opacity-75 bg-light{% endif %}"
+    >
+      <div class="position-absolute top-0 end-0 p-3">
+        <a
+          href="{% url 'editar_proyecto' proyecto.id %}"
+          class="btn btn-outline-secondary btn-sm border-0"
+          title="Editar"
+        >
+          <i class="bi bi-pencil-square"></i>
+        </a>
+        <a
+          href="{% url 'eliminar_proyecto' proyecto.id %}"
+          class="btn btn-outline-danger btn-sm border-0"
+          title="Eliminar"
+        >
+          <i class="bi bi-trash3"></i>
+        </a>
+      </div>
+
+      <div class="card-body p-4 pt-5">
+        <h5
+          class="card-title fw-bold {% if proyecto.estado == 'finalizado' %}text-secondary{% else %}text-primary{% endif %} mb-2 mt-2"
+        >
+          {{ proyecto.nombre }} {% if proyecto.estado == 'finalizado' %}
+          <i class="bi bi-check-all ms-2"></i>
+          {% endif %}
+        </h5>
+        <p class="card-text text-muted small mb-4">
+          {{ proyecto.descripcion|default:"Sin descripción disponible." }}
+        </p>
+
+        <h6 class="fw-bold mb-3 d-flex align-items-center">
+          <span class="badge bg-dark me-2">{{ proyecto.tareas.count }}</span>
+          Tareas asignadas
+        </h6>
+
+        <div class="list-group list-group-flush border-top">
+          {% for tarea in proyecto.tareas.all %}
+          <div
+            class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 bg-transparent"
+          >
+            <div class="d-flex align-items-center">
+              <a
+                href="{% url 'completar_tarea' tarea.id %}"
+                class="text-decoration-none me-3"
+              >
+                {% if tarea.completada %}
+                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                {% else %}
+                <i class="bi bi-circle text-secondary fs-5"></i>
+                {% endif %}
+              </a>
+
+              <div
+                class="{% if tarea.completada %}text-decoration-line-through text-muted{% endif %}"
+              >
+                <span class="d-block fw-semibold" style="font-size: 0.9rem"
+                  >{{ tarea.titulo }}</span
+                >
+                <small class="text-muted" style="font-size: 0.75rem"
+                  >Responsable: {{ tarea.usuario.username }}</small
+                >
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <a
+                href="{% url 'editar_tarea' tarea.id %}"
+                class="text-secondary"
+                title="Editar"
+              >
+                <i class="bi bi-pencil" style="font-size: 0.85rem"></i>
+              </a>
+              <a
+                href="{% url 'eliminar_tarea' tarea.id %}"
+                class="text-danger"
+                title="Eliminar"
+              >
+                <i class="bi bi-trash" style="font-size: 0.85rem"></i>
+              </a>
+            </div>
+          </div>
+          {% empty %}
+          <div class="text-center py-3 fst-italic text-muted small">
+            No hay tareas.
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div
+        class="card-footer bg-light border-0 py-3 d-flex justify-content-between align-items-center"
+      >
+        {% if proyecto.estado == 'activo' %}
+        <span class="badge bg-success shadow-sm">Activo</span>
+
+        {% if proyecto.todas_tareas_listas %}
+        <a
+          href="{% url 'finalizar_proyecto' proyecto.id %}"
+          class="btn btn-sm btn-dark fw-bold shadow-sm animate__animated animate__pulse animate__infinite"
+          style="font-size: 0.65rem; border-radius: 20px"
+        >
+          <i class="bi bi-flag-fill me-1"></i> TERMINAR PROYECTO
+        </a>
+        {% else %}
+        <button
+          class="btn btn-sm btn-outline-secondary disabled fw-bold"
+          style="font-size: 0.65rem; border-radius: 20px; opacity: 0.6"
+          title="Debes completar todas las tareas primero"
+        >
+          <i class="bi bi-lock-fill me-1"></i> TAREAS PENDIENTES
+        </button>
+        {% endif %} {% else %}
+        <span class="badge bg-secondary">Finalizado</span>
+        <span class="text-success small fw-bold">
+          <i class="bi bi-patch-check-fill me-1"></i>PROYECTO CONCLUIDO
+        </span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center py-5">
+    <div class="mb-3 display-1 text-muted">📂</div>
+    <h4 class="text-muted fw-bold">No hay proyectos</h4>
+    <p class="text-secondary">
+      Empieza creando uno nuevo para ver tus tareas aquí.
+    </p>
+    <a href="{% url 'crear_proyecto' %}" class="btn btn-primary btn-sm"
+      >Crear mi primer proyecto</a
+    >
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

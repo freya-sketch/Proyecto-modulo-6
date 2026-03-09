@@ -1,0 +1,50 @@
+{% extends 'base.html' %} {% block navbar %}{% endblock %} {% block content %}
+<div
+  class="row justify-content-center align-items-center"
+  style="min-height: 90vh"
+>
+  <div class="col-md-6">
+    <div class="card shadow-lg border-0">
+      <div class="card-header bg-success text-white text-center py-4">
+        <h3 class="mb-0 fw-bold">Crear Cuenta</h3>
+        <p class="small mb-0 opacity-75">Únete al Gestor de Proyectos</p>
+      </div>
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %} {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-secondary"
+              >{{ field.label }}</label
+            >
+            <div class="form-control-wrapper">
+              {{ field.help_text|safe }}
+              <input
+                type="{{ field.field.widget.input_type }}"
+                name="{{ field.html_name }}"
+                class="form-control"
+                required
+              />
+            </div>
+            {% for error in field.errors %}
+            <div class="text-danger style='font-size: 0.8rem'">{{ error }}</div>
+            {% endfor %}
+          </div>
+          {% endfor %}
+
+          <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-success btn-lg shadow-sm">
+              Registrarse
+            </button>
+          </div>
+        </form>
+      </div>
+      <div class="card-footer text-center py-3">
+        <small class="text-muted"
+          >¿Ya tienes cuenta?
+          <a href="{% url 'login' %}">Inicia sesión aquí</a></small
+        >
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

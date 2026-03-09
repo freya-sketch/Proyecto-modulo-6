@@ -1,0 +1,20 @@
+# Entorno Virtual
+venv/
+env/
+.env
+
+# Base de Datos (No se sube la local para que el evaluador use la suya)
+db.sqlite3
+
+# Archivos de Python (Caché)
+__pycache__/
+*.py[cod]
+*$py.class
+
+# VS Code y Editores
+.vscode/
+.idea/
+.DS_Store
+
+# Archivos Estáticos Colectados
+staticfiles/
